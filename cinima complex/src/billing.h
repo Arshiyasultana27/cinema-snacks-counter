@@ -1,6 +1,8 @@
 #ifndef BILLING_H
 #define BILLING_H
 
+#include <stddef.h>
+
 #define MAX_MENU_ITEMS 16
 #define MAX_COMBOS 8
 #define MAX_COUPONS 8
