@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: lumina-cinema-snack-counter
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health

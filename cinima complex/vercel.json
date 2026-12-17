@@ -1,0 +1,7 @@
+{
+  "outputDirectory": "public",
+  "cleanUrls": false,
+  "rewrites": [
+    { "source": "/", "destination": "/register.html" }
+  ]
+}

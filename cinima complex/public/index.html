@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumina Grand Multiplex — Gold Class Snack Atelier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    try {
+      if (!sessionStorage.getItem('lumina_user')) {
+        window.location.replace('register.html');
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <!-- Ambient Cinema Background -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="spotlight spotlight-gold"></div>
+    <div class="spotlight spotlight-crimson"></div>
+    <div class="artdeco-grid"></div>
+  </div>
+
+  <!-- Top Navigation Header (Home Page) -->
+  <header class="top-header" id="topHeader">
+    <div class="brand-wrap">
+      <div class="brand-emblem" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <rect x="2" y="2" width="36" height="36" rx="8" stroke="url(#goldGrad)" stroke-width="1.6"/>
+          <path d="M12 28L20 10L28 28H12Z" stroke="url(#goldGrad)" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="20" cy="22" r="2.6" fill="#D4AF37"/>
+          <defs>
+            <linearGradient id="goldGrad" x1="0" y1="0" x2="40" y2="40">
+              <stop offset="0%" stop-color="#F6DC88"/>
+              <stop offset="100%" stop-color="#B08620"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">LUMINA <span>GRAND MULTIPLEX</span></div>
+        <div class="brand-sub">Gourmet Snack Counter &amp; Concessions</div>
+      </div>
+    </div>
+
+    <!-- Stepper Navigation -->
+    <nav class="step-nav" aria-label="Order Progress">
+      <button class="step-pill active" id="navStep1" data-step="counter">
+        <span class="step-num">01</span>
+        <span>Snack Counter</span>
+      </button>
+      <span class="step-divider"></span>
+      <button class="step-pill" id="navStep2" data-step="payment">
+        <span class="step-num">02</span>
+        <span>Payment</span>
+      </button>
+      <span class="step-divider"></span>
+      <button class="step-pill" id="navStep3" data-step="bill">
+        <span class="step-num">03</span>
+        <span>Final Bill</span>
+      </button>
+    </nav>
+
+    <div class="header-actions">
+      <div class="backend-pill" id="backendStatus" title="Backend Connection Status">
+        <span class="status-dot"></span>
+        <span id="backendStatusText">Connecting C Engine...</span>
+      </div>
+      <button class="btn-ghost" id="btnOrderHistory" type="button">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+          <rect x="9" y="3" width="6" height="4" rx="1"/>
+          <path d="M9 12h6M9 16h4"/>
+        </svg>
+        Orders <span class="badge-mini" id="orderCountBadge">0</span>
+      </button>
+      <div class="user-session-pill" id="userSessionPill">
+        <span class="user-avatar-dot" id="userAvatarInitial">G</span>
+        <div class="user-session-meta">
+          <strong id="headerUserName">VIP Patron</strong>
+          <span id="headerUserRole">Gold Member</span>
+        </div>
+        <button class="btn-logout-mini" id="btnLogout" type="button" title="Sign Out">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell" id="appShell">
+    <!-- ==================== VIEW 1: SNACK COUNTER & COMBOS ==================== -->
+    <section id="viewCounter" class="view-section active">
+      <!-- Marquee Hero Strip -->
+      <div class="hero-marquee">
+        <div class="hero-copy">
+          <div class="eyebrow">NOW SERVING AT COUNTER 01 &bull; SEAT DELIVERY AVAILABLE</div>
+          <h1>Curated Cinema Cravings, <em>Freshly Crafted.</em></h1>
+          <p>Select gourmet snacks &amp; quantities below. Pair items with a signature <strong>Combo Offer</strong> and promo code — calculated live by our C billing engine.</p>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <span class="stat-val">12</span>
+            <span class="stat-lbl">Gourmet Items</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val">5</span>
+            <span class="stat-lbl">Combo Deals</span>
+          </div>
+          <div class="stat-box gold">
+            <span class="stat-val">Up to ₹220</span>
+            <span class="stat-lbl">Combo Savings</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Signature Combo Offers Strip -->
+      <section class="combos-section" aria-label="Combo Offers">
+        <div class="section-head">
+          <div>
+            <h2>Signature Combo Offers</h2>
+            <p class="section-sub">Select a combo offer to apply automatically once your tray meets its items, or click <strong>Quick Fill</strong> to add its items in one tap.</p>
+          </div>
+          <button class="btn-clear-combo" id="btnClearCombo" type="button">Clear Selected Combo</button>
+        </div>
+        <div class="combos-grid" id="combosGrid">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Main Split Workspace: Menu Left + Live Billing Tray Right -->
+      <div class="counter-workspace">
+        <!-- Left Column: Filter + Snack Cards -->
+        <div class="menu-column">
+          <div class="menu-toolbar">
+            <div class="category-tabs" id="categoryTabs">
+              <button class="cat-tab active" data-cat="all">All Snacks</button>
+              <button class="cat-tab" data-cat="popcorn">Popcorn</button>
+              <button class="cat-tab" data-cat="beverage">Beverages</button>
+              <button class="cat-tab" data-cat="bites">Hot Bites</button>
+              <button class="cat-tab" data-cat="sweet">Sweet Treats</button>
+            </div>
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input type="text" id="snackSearch" placeholder="Search popcorn, nachos, cola..." autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="menu-grid" id="menuGrid">
+            <!-- Snack cards populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Right Column: Sticky Live Tray, Smart Suggestions & Billing Preview -->
+        <aside class="tray-column">
+          <div class="tray-card">
+            <div class="tray-header">
+              <div>
+                <h3>Your Snack Tray</h3>
+                <span class="tray-meta" id="trayItemCount">0 items selected</span>
+              </div>
+              <button class="btn-text-danger" id="btnClearCart" type="button">Reset</button>
+            </div>
+
+            <!-- Item-wise Selected List -->
+            <div class="tray-items" id="trayItemsList">
+              <div class="empty-tray">
+                <div class="empty-icon">🍿</div>
+                <p>Your tray is empty</p>
+                <span>Add snacks or click Quick Fill on a Combo Offer to begin.</span>
+              </div>
+            </div>
+
+            <!-- Selected Combo Status Box -->
+            <div class="combo-status-box" id="comboStatusBox">
+              <div class="cs-top">
+                <span class="cs-label">COMBO OFFER</span>
+                <span class="cs-badge neutral" id="comboStatusBadge">None</span>
+              </div>
+              <p class="cs-msg" id="comboStatusMsg">Select a combo offer above to unlock instant bundle savings.</p>
+            </div>
+
+            <!-- Smart Suggestions Assistant -->
+            <div class="suggestions-panel" id="suggestionsPanel">
+              <div class="sug-header">
+                <span class="sparkle">&#10022;</span>
+                <span>Smart Combo &amp; Coupon Suggestions</span>
+              </div>
+              <div class="suggestions-list" id="suggestionsList">
+                <!-- Populated by C backend / calculation -->
+              </div>
+            </div>
+
+            <!-- Promo Coupon Box -->
+            <div class="coupon-section">
+              <label for="couponInput" class="coupon-label">Promo Coupon Code</label>
+              <div class="coupon-input-row">
+                <input type="text" id="couponInput" placeholder="e.g. FIRSTSHOW" maxlength="20" />
+                <button class="btn-apply-coupon" id="btnApplyCoupon" type="button">Apply</button>
+              </div>
+              <div class="coupon-msg" id="couponMsg"></div>
+              <div class="coupon-chips" id="couponChips">
+                <!-- Available coupon pills -->
+              </div>
+            </div>
+
+            <!-- Live Bill Summary -->
+            <div class="tray-totals">
+              <div class="tot-row">
+                <span>Item Subtotal</span>
+                <span class="mono" id="sumSubtotal">₹0</span>
+              </div>
+              <div class="tot-row discount" id="rowComboDisc">
+                <span>Combo Discount</span>
+                <span class="mono" id="sumComboDisc">-₹0</span>
+              </div>
+              <div class="tot-row discount" id="rowCouponDisc">
+                <span>Coupon Discount</span>
+                <span class="mono" id="sumCouponDisc">-₹0</span>
+              </div>
+              <div class="tot-row">
+                <span>CGST (2.5%) + SGST (2.5%)</span>
+                <span class="mono" id="sumTax">₹0</span>
+              </div>
+              <div class="tot-divider"></div>
+              <div class="tot-row grand">
+                <span>Payable Total</span>
+                <span class="mono" id="sumGrandTotal">₹0</span>
+              </div>
+              <div class="savings-pill" id="savingsBanner" style="display:none;">
+                You are saving <strong id="sumTotalSavings">₹0</strong> on this order!
+              </div>
+            </div>
+
+            <button class="btn-gold-primary btn-proceed" id="btnProceedPayment" type="button" disabled>
+              <span>Proceed to Payment</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PAYMENT GATEWAY ==================== -->
+    <section id="viewPayment" class="view-section">
+      <div class="payment-header-bar">
+        <button class="btn-ghost" id="btnBackToMenu" type="button">
+          &larr; Modify Snacks
+        </button>
+        <div>
+          <h2>Express Cinema Checkout</h2>
+          <p>Complete your payment via UPI, Card, Cash at Counter, or Cinema Wallet.</p>
+        </div>
+      </div>
+
+      <div class="payment-layout">
+        <!-- Left: Guest Info + Payment Methods -->
+        <div class="payment-main">
+          <!-- Guest & Seat Details -->
+          <div class="pay-card">
+            <h3 class="pay-card-title">1. Guest &amp; Auditorium Details</h3>
+            <div class="form-grid-3">
+              <div class="field-group">
+                <label for="custName">Guest Name</label>
+                <input type="text" id="custName" placeholder="e.g. Aarav Mehta" value="Guest Patron" />
+              </div>
+              <div class="field-group">
+                <label for="custAudi">Screen / Auditorium</label>
+                <select id="custAudi">
+                  <option value="Audi 1 (IMAX)">Audi 1 (IMAX Laser)</option>
+                  <option value="Audi 2 (Gold Class)">Audi 2 (Gold Class)</option>
+                  <option value="Audi 3 (Dolby Atmos)">Audi 3 (Dolby Atmos)</option>
+                  <option value="Audi 4 (4DX)">Audi 4 (4DX)</option>
+                  <option value="Express Counter Pickup">Express Counter Pickup</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="custSeat">Seat Number</label>
+                <input type="text" id="custSeat" placeholder="e.g. G-14" value="G-14" maxlength="12" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment Option Tabs -->
+          <div class="pay-card">
+            <h3 class="pay-card-title">2. Choose Payment Method</h3>
+            <div class="pay-methods-tabs" id="payMethodTabs">
+              <button class="pay-tab active" data-method="UPI" type="button">
+                <span class="pay-tab-icon">⚡</span>
+                <span>UPI / QR</span>
+              </button>
+              <button class="pay-tab" data-method="Card" type="button">
+                <span class="pay-tab-icon">💳</span>
+                <span>Credit / Debit Card</span>
+              </button>
+              <button class="pay-tab" data-method="Cash" type="button">
+                <span class="pay-tab-icon">💵</span>
+                <span>Cash at Counter</span>
+              </button>
+              <button class="pay-tab" data-method="Cinema Wallet" type="button">
+                <span class="pay-tab-icon">🎟️</span>
+                <span>Lumina Wallet</span>
+              </button>
+              <button class="pay-tab" data-method="Net Banking" type="button">
+                <span class="pay-tab-icon">🏦</span>
+                <span>Net Banking</span>
+              </button>
+            </div>
+
+            <!-- Panel: UPI -->
+            <div class="pay-panel active" id="panelUPI">
+              <div class="upi-grid">
+                <div class="upi-qr-box">
+                  <div class="qr-frame" id="upiQrBox">
+                    <!-- Dynamic SVG QR generated in JS -->
+                  </div>
+                  <div class="qr-caption">Scan with any UPI App &bull; <strong class="mono" id="upiQrAmount">₹0</strong></div>
+                </div>
+                <div class="upi-form-box">
+                  <div class="upi-apps">
+                    <button type="button" class="upi-app-chip active" data-upi="@okaxis">GPay</button>
+                    <button type="button" class="upi-app-chip" data-upi="@ybl">PhonePe</button>
+                    <button type="button" class="upi-app-chip" data-upi="@paytm">Paytm</button>
+                    <button type="button" class="upi-app-chip" data-upi="@upi">BHIM</button>
+                  </div>
+                  <div class="field-group">
+                    <label for="upiIdInput">Or Enter Your UPI ID</label>
+                    <input type="text" id="upiIdInput" placeholder="yourname@okaxis" value="patron@okaxis" />
+                  </div>
+                  <div class="pay-hint">Instant zero-fee verification. Your snack token is generated immediately upon payment.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: Card with Live 3D Virtual Card Preview -->
+            <div class="pay-panel" id="panelCard">
+              <div class="card-split">
+                <div class="virtual-card-wrap">
+                  <div class="virtual-card" id="virtualCard">
+                    <div class="vc-top">
+                      <span class="vc-chip"></span>
+                      <span class="vc-brand" id="vcBrand">VISA</span>
+                    </div>
+                    <div class="vc-number mono" id="vcNumberPreview">4532 &bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; 8891</div>
+                    <div class="vc-bottom">
+                      <div>
+                        <span class="vc-lbl">CARD HOLDER</span>
+                        <div class="vc-val" id="vcHolderPreview">GUEST PATRON</div>
+                      </div>
+                      <div>
+                        <span class="vc-lbl">EXPIRES</span>
+                        <div class="vc-val mono" id="vcExpiryPreview">09/29</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-inputs">
+                  <div class="field-group">
+                    <label for="cardNum">Card Number</label>
+                    <input type="text" id="cardNum" maxlength="19" placeholder="4532 1900 4421 8891" value="4532 1900 4421 8891" />
+                  </div>
+                  <div class="field-group">
+                    <label for="cardHolder">Name on Card</label>
+                    <input type="text" id="cardHolder" placeholder="GUEST PATRON" value="GUEST PATRON" />
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="field-group">
+                      <label for="cardExpiry">Expiry (MM/YY)</label>
+                      <input type="text" id="cardExpiry" maxlength="5" placeholder="09/29" value="09/29" />
+                    </div>
+                    <div class="field-group">
+                      <label for="cardCvv">CVV</label>
+                      <input type="password" id="cardCvv" maxlength="4" placeholder="•••" value="742" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: Cash at Counter -->
+            <div class="pay-panel" id="panelCash">
+              <div class="cash-box">
+                <div class="cash-info">
+                  <h4>Pay Cash at Concession Counter #01</h4>
+                  <p>Reserve your order now and settle in cash with our counter cashier. Enter notes tendered below to preview exact change.</p>
+                </div>
+                <div class="cash-denom-row">
+                  <button type="button" class="denom-chip" data-denom="exact">Exact Amount</button>
+                  <button type="button" class="denom-chip" data-denom="500">₹500</button>
+                  <button type="button" class="denom-chip" data-denom="1000">₹1,000</button>
+                  <button type="button" class="denom-chip" data-denom="2000">₹2,000</button>
+                </div>
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label for="cashTendered">Cash Tendered (₹)</label>
+                    <input type="number" id="cashTendered" min="0" step="10" />
+                  </div>
+                  <div class="cash-change-display">
+                    <span>Change to Return</span>
+                    <strong class="mono" id="cashChangeVal">₹0</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: Cinema Wallet -->
+            <div class="pay-panel" id="panelWallet">
+              <div class="wallet-card">
+                <div class="wallet-bal-row">
+                  <div>
+                    <span class="wallet-lbl">LUMINA GOLD PRIVILEGE WALLET</span>
+                    <div class="wallet-bal mono">₹2,500.00</div>
+                  </div>
+                  <span class="wallet-tag">ACTIVE</span>
+                </div>
+                <div class="wallet-after">
+                  <span>Balance after this order:</span>
+                  <strong class="mono" id="walletAfterBal">₹2,500</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: Net Banking -->
+            <div class="pay-panel" id="panelNetBanking">
+              <div class="field-group">
+                <label for="bankSelect">Select Your Bank</label>
+                <select id="bankSelect">
+                  <option value="HDFC Bank">HDFC Bank Retail</option>
+                  <option value="ICICI Bank">ICICI NetBanking</option>
+                  <option value="State Bank of India">State Bank of India (SBI)</option>
+                  <option value="Axis Bank">Axis Bank</option>
+                  <option value="Kotak Mahindra">Kotak Mahindra Bank</option>
+                </select>
+              </div>
+              <div class="pay-hint">Simulates instant bank authorization and generates your official GST snack invoice.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Order Summary & Final Pay Button -->
+        <aside class="payment-summary-col">
+          <div class="pay-card sticky-summary">
+            <h3 class="pay-card-title">Order Summary</h3>
+            <div class="pay-summary-lines" id="paySummaryLines"></div>
+            <div class="tot-divider"></div>
+            <div class="tray-totals compact" id="paySummaryTotals"></div>
+            <button class="btn-gold-primary btn-pay-now" id="btnConfirmPay" type="button">
+              <span id="btnConfirmPayText">Pay &amp; Generate Bill</span>
+              <span class="mono" id="btnConfirmPayAmt">₹0</span>
+            </button>
+            <div class="secure-note">
+              <span>&#128274;</span> Processed &amp; billed by C11 Cinema Billing Engine
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: OFFICIAL CINEMA BILL ==================== -->
+    <section id="viewBill" class="view-section">
+      <div class="bill-actions-bar no-print">
+        <div class="bill-success-banner">
+          <span class="check-badge">&#10003;</span>
+          <div>
+            <strong>Order Confirmed &amp; Sent to Kitchen!</strong>
+            <span>Present your Pickup Token at Counter 01 or await seat delivery.</span>
+          </div>
+        </div>
+        <div class="bill-action-btns">
+          <button class="btn-ghost" id="btnDownloadTxt" type="button">Download Receipt (.txt)</button>
+          <button class="btn-ghost" id="btnPrintBill" type="button">Print Official Bill</button>
+          <button class="btn-gold-primary" id="btnNewOrder" type="button">+ New Snack Order</button>
+        </div>
+      </div>
+
+      <!-- Formal Printable Cinema Invoice / Ticket Receipt -->
+      <article class="official-bill-paper" id="officialBillPaper">
+        <div class="bill-perforation-top" aria-hidden="true"></div>
+
+        <header class="bill-header">
+          <div class="bill-cinema-brand">
+            <div class="bill-logo-text">LUMINA GRAND MULTIPLEX</div>
+            <div class="bill-sub-text">GOLD CLASS CONCESSIONS &bull; SCREENING SNACK ATELIER</div>
+            <div class="bill-address">Level 4, Lumina Boulevard, MG Road &bull; GSTIN: 27AABCL9082K1Z5</div>
+          </div>
+          <div class="bill-token-box">
+            <span class="token-lbl">PICKUP TOKEN</span>
+            <strong class="token-val mono" id="billTokenNo">T-101</strong>
+          </div>
+        </header>
+
+        <div class="bill-meta-grid">
+          <div><span>BILL NO:</span> <strong class="mono" id="billNo">CCX-2026-1001</strong></div>
+          <div><span>DATE &amp; TIME:</span> <strong id="billTimestamp">--</strong></div>
+          <div><span>GUEST NAME:</span> <strong id="billGuest">--</strong></div>
+          <div><span>AUDI / SEAT:</span> <strong id="billSeat">--</strong></div>
+          <div><span>PAYMENT MODE:</span> <strong id="billPayMethod">--</strong></div>
+          <div><span>TXN REF:</span> <strong class="mono" id="billPayRef">--</strong></div>
+        </div>
+
+        <table class="bill-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Item Description</th>
+              <th class="num">Qty</th>
+              <th class="num">Rate (₹)</th>
+              <th class="num">Amount (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="billTableBody">
+            <!-- Item-wise rows -->
+          </tbody>
+        </table>
+
+        <div class="bill-calc-summary">
+          <div class="bc-row">
+            <span>Item-Wise Subtotal</span>
+            <span class="mono" id="billSubtotal">₹0.00</span>
+          </div>
+          <div class="bc-row disc" id="billComboRow">
+            <span id="billComboLabel">Combo Offer Discount</span>
+            <span class="mono" id="billComboDisc">-₹0.00</span>
+          </div>
+          <div class="bc-row disc" id="billCouponRow">
+            <span id="billCouponLabel">Promo Coupon Discount</span>
+            <span class="mono" id="billCouponDisc">-₹0.00</span>
+          </div>
+          <div class="bc-row">
+            <span>Taxable Value</span>
+            <span class="mono" id="billTaxable">₹0.00</span>
+          </div>
+          <div class="bc-row">
+            <span>CGST @ 2.5%</span>
+            <span class="mono" id="billCgst">₹0.00</span>
+          </div>
+          <div class="bc-row">
+            <span>SGST @ 2.5%</span>
+            <span class="mono" id="billSgst">₹0.00</span>
+          </div>
+          <div class="bc-grand-row">
+            <span>GRAND TOTAL</span>
+            <span class="mono" id="billGrandTotal">₹0.00</span>
+          </div>
+          <div class="bc-cash-extra" id="billCashExtra" style="display:none;">
+            <span>Cash Tendered: <strong class="mono" id="billTendered">₹0</strong></span>
+            <span>Change Returned: <strong class="mono" id="billChange">₹0</strong></span>
+          </div>
+        </div>
+
+        <div class="bill-savings-stamp" id="billSavingsStamp">
+          TOTAL SAVINGS ON THIS ORDER: <strong id="billTotalSavings">₹0</strong>
+        </div>
+
+        <footer class="bill-footer">
+          <div class="bill-barcode" id="billBarcode" aria-hidden="true"></div>
+          <p class="bill-thanks">THANK YOU FOR VISITING LUMINA GRAND MULTIPLEX &bull; ENJOY THE SHOW!</p>
+          <p class="bill-note">This is a computer-generated GST tax invoice issued by the C11 Counter Backend.</p>
+        </footer>
+
+        <div class="bill-perforation-bottom" aria-hidden="true"></div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Post-Login Welcome Gesture Splash -->
+  <div class="welcome-splash" id="welcomeSplash" aria-hidden="true">
+    <div class="welcome-splash-card">
+      <div class="splash-star">&#10022;</div>
+      <div class="splash-kicker">LUMINA GRAND MULTIPLEX</div>
+      <h2 id="splashGreetingTitle">Welcome, Patron!</h2>
+      <p id="splashGreetingSub">Your Gold Class Snack Counter &amp; Combo Lounge is ready.</p>
+    </div>
+  </div>
+
+  <!-- Payment Processing Overlay -->
+  <div class="processing-overlay" id="processingOverlay" aria-hidden="true">
+    <div class="processing-card">
+      <div class="gold-spinner"></div>
+      <h3 id="procTitle">Authorizing Payment...</h3>
+      <p id="procSub">Verifying item-wise totals &amp; combo rules with C backend</p>
+    </div>
+  </div>
+
+  <!-- Order History Drawer / Modal -->
+  <div class="modal-backdrop" id="ordersModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3>Counter Order Log</h3>
+          <p>Live orders processed in this session</p>
+        </div>
+        <button class="btn-close-modal" id="btnCloseOrders" type="button">&times;</button>
+      </div>
+      <div class="modal-body" id="ordersListBody">
+        <p class="muted-empty">No completed orders yet.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
